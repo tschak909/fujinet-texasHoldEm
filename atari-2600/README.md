@@ -345,3 +345,17 @@ with `CSBROOM` ticks left. Design and numbers: fujinet-5cardstud
 `atari-2600/README.md` (PR #38). `emu/frames.lua` (`make frames`) judges it:
 every picture on line 40 of a 262-line frame, `ACKSEQ` held back like a real
 cart. Before: 225 of 1,355 frames bad on 5 Card Stud; here 0 of 1,389.
+
+## The lobby handoff
+
+The lobby writes the joined table's server url, `<server>/?table=<id>`, to
+appkey creator 1, app 1, key 8 (Hold'em's own key, `AKSRV`) and boots us. The
+username is key 0, shared by every game.
+
+`cdname` reads both at start-up (`SRVSET`) and goes straight to the table the
+lobby chose, skipping the client's own list; the C client keeps its list and
+takes only the server, but a lobby join that does not sit you down is the bug
+this fixes. The server goes into the cartridge's third path buffer, which is
+where `BLDURL` streams it from; with no key it holds the baked-in `ENDPOINT`.
+LEAVE goes by way of `cdname` (`ENCLRK`) and empties the key. A space in the
+username goes out as `+`. `emu/handoff.lua` checks it (see 5 Card Stud #39).
