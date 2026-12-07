@@ -72,7 +72,7 @@ CCSTEP  EQU     CDINP
 ; The clear is what moves out instead, and it is free to: CDREDRW is set on a
 ; new table, not on an ordinary poll, so most recomposes fall straight through
 ; to the board in the same frame. Board 1,950 cycles worst case, clear 913,
-; budget 2,812, and they never share a frame.
+; budget 2,176, and they never share a frame.
 CSCLR   EQU     0               ; FNCLS, and only when CDREDRW asked for it
 CSBRD   EQU     1               ; the whole board: both rows and the blit
 CSSEAT  EQU     2               ; ...and CSSEAT+7 is seat 7
@@ -81,8 +81,10 @@ CSDONE  EQU     11
 
 ; Ticks of 64 cycles that one more seat needs. A seat is two composed rows and
 ; a card blit; this is measured, and generous, because the cost of being wrong
-; is the frame growing and the jump coming back.
+; is a frame that stays blank (see cdisp.inc), a blink.
 CSROOM  EQU     28
+; The board is the biggest chunk there is: 1,950 cycles worst case.
+CSBROOM EQU     31
 
 CENTRY: lda     #2
         sta     VBLANK
@@ -111,10 +113,17 @@ CLOOP:  jsr     DFRAME
 ; ---------------------------------------------------------------------------
 ; APPVBL -- one chunk of the compose, inside the frame's vblank.
 ;
-; The budget is 37 scanlines, 2,812 cycles, and overrunning it does not get
-; absorbed -- it pushes the frame's first drawn line down the screen by the
-; overrun. Everything below is sized against that.
-APPVBL: lda     CCSTEP
+; The budget is 34 ticks, 2,176 cycles, to the mark (cdisp.inc), and it is
+; shared with whatever ran since the last DFRAME. Overrunning it does not push
+; the picture down: the frame stays blank. Everything below is sized against
+; that.
+;
+; A chunk starts only if CSROOM ticks are still left. Otherwise this frame
+; just draws, and the next one has the whole clock.
+APPVBL: ldx     #CSROOM
+        jsr     CDROOM
+        bcc     CAWAIT
+        lda     CCSTEP
         bne     CA1
 
 ; The clear, if this is a table we have not drawn before. FNCLS blanks every
@@ -132,7 +141,10 @@ APPVBL: lda     CCSTEP
 ; The board: both rows and the blit, in one chunk, always.
 CA1:    cmp     #CSBRD
         bne     CA2
-CABRD:  jsr     GBOARD
+CABRD:  ldx     #CSBROOM
+        jsr     CDROOM
+        bcc     CAWAIT
+        jsr     GBOARD
         lda     #CSSEAT
         sta     CCSTEP
         rts
@@ -151,6 +163,7 @@ CA2:    cmp     #CSBAR
         jsr     GBAR
         inc     CCSTEP
 CAX:    rts
+CAWAIT: rts
 CAEND:  lda     #CSDONE
         sta     CCSTEP
         rts
@@ -167,14 +180,36 @@ CASEAT: sec
         lda     CCSTEP
         cmp     #CSBAR
         bcs     CAX2
-        bit     TIMINT
-        bmi     CAX2
-        lda     INTIM
-        cmp     #CSROOM
+        ldx     #CSROOM
+        jsr     CDROOM
         bcc     CAX2
         lda     CCSTEP
         jmp     CASEAT
 CAX2:   rts
+
+; CDROOM -- are X ticks still left before the mark? C set if so.
+;
+; TIMINT is tested BEFORE INTIM is read, because reading INTIM clears the
+; latch DFRAME waits on, and clearing it past zero loses the mark: the timer
+; free-runs, the latch is not set again until it wraps 256 ticks later, and
+; the frame runs 213 scanlines on with no VSYNC. That window is only the four
+; cycles between the two instructions, and the SELECT recompose, which draws
+; the same frame every time, sat in it for as long as SELECT was held.
+;
+; So the read is checked too: more than the timer was loaded with is a wrap.
+; The latch it cleared is set again, and there is no room.
+CDROOM: bit     TIMINT
+        bmi     CDRNO
+        stx     CDTMP
+        lda     INTIM
+        cmp     #VBTIM+1
+        bcs     CDRWRAP
+        cmp     CDTMP
+        rts
+CDRWRAP: lda    #0
+        sta     TIM1T           ; expires at once: the latch is set again
+CDRNO:  clc
+        rts
 
 ; ---------------------------------------------------------------------------
 ; CDBGT -- the table's row backgrounds. Every bank needs its own copy, so it

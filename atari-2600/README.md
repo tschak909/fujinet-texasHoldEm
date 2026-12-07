@@ -333,3 +333,15 @@ Seat 0 holding `7h9d`, decoded out of the planes rather than looked at:
 - **Dealing animations.** No sibling under 40 columns has them; a per-street
   cue stands in — and it needed no new code, because in this game the round
   *is* the street and `GCUES` already fired on that edge.
+
+## The frame engine
+
+The picture stays put through every network call. A frame ends inside the next
+one's blanking (`NEWFRM`, in the tail), the work between two `DFRAME` calls runs
+against the same timer, and work not done by the mark leaves the frame blank
+(`FNFCHK`) instead of late. `FNENDR`, `FNGO` and `CDWAIT` are the checkpoints.
+The budget is 34 ticks, 2,176 cycles; the board chunk (1,950) is only started
+with `CSBROOM` ticks left. Design and numbers: fujinet-5cardstud
+`atari-2600/README.md` (PR #38). `emu/frames.lua` (`make frames`) judges it:
+every picture on line 40 of a 262-line frame, `ACKSEQ` held back like a real
+cart. Before: 225 of 1,355 frames bad on 5 Card Stud; here 0 of 1,389.

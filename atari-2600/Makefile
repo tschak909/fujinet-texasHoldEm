@@ -27,7 +27,7 @@ BOARDSECS ?= 360       # a whole hand: pre-flop through the next deal
 
 SRC := $(wildcard src/*.asm src/*.inc)
 
-.PHONY: all layout run runlayout drive smoke resettest resetleave shot probe \
+.PHONY: all layout run runlayout drive smoke frames resettest resetleave shot probe \
         board frame frameplay hosttest emu clean
 
 all: build/texas.bin
@@ -56,6 +56,11 @@ runlayout: layout
 drive: all
 	MAME=$(MAME_DIR) SECS=$(SECS) ./run.sh texas drive
 smoke: drive
+# Every picture on line 40 of a 262-line frame, through every network call:
+# the display jump test. Needs the same server and fujinet-pc as drive, and
+# wants them PRIVATE (a netns): it holds ACKSEQ back to look like a real cart.
+frames: all
+	MAME=$(MAME_DIR) SECS=$(SECS) ./run.sh 5card frames
 resettest: all
 	MAME=$(MAME_DIR) SECS=90 ./run.sh texas resettest
 # The RESET SWITCH, which is a different thing from resettest's soft_reset():
