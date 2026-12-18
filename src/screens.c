@@ -70,6 +70,13 @@ void centerText(unsigned char y, const char * text) {
 
 /// @brief Convenience function to draw status text centered
 void centerStatusText(const char * text) {
+#ifdef NARROW_STATUS
+  // Wider than the bar: drawStatusText() wraps it
+  if (strlen(text) >= WIDTH) {
+    drawStatusText(text);
+    return;
+  }
+#endif
   clearStatusBar();
   drawStatusTextAt((unsigned char)((WIDTH-strlen(text))>>1),text);
 }
@@ -585,6 +592,11 @@ void showInGameMenuScreen() {
     drawText(x,y,    "  2+1: QUIT TABLE");
     drawText(x,y+=2, "PAUSE: HOW TO PLAY");
     drawText(x,y+=2, "    2: KEEP PLAYING");
+#elif defined(BUILD_ZXSPECTRUM)
+    drawText(x-2,y,    "    Q: Quit table");
+    drawText(x-2,y+=2, "    H: How to play");
+    drawText(x-2,y+=2, "    C: Felt color");
+    drawText(x-2,y+=2, "BREAK: Keep playing");
 #else
     drawText(x,y,    TXT("  Q: QUIT TABLE", "  Q: Quit table"));
     drawText(x,y+=2, TXT("  H: HOW TO PLAY", "  H: How to play"));

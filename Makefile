@@ -78,6 +78,27 @@ CFLAGS_EXTRA_SMS = -DBUILD_SMS
 LDFLAGS_EXTRA_SMS += -m -pragma-define:CRT_ENABLE_STDIO=0 \
   -pragma-define:CLIB_FOPEN_MAX=0
 
+# ZX Spectrum (48K or more) with the FujiNet card, and fujinet-lib's zxspectrum
+# target (fujinet-lib main from 9da0f05; no release has it yet, so point
+# FUJINET_LIB at a checkout built with `make zxspectrum/r2r`). src/zxspectrum
+# is guarded by BUILD_ZXSPECTRUM the way src/nes is. The program is a tape,
+# r2r/zxspectrum/texas.tap: a BASIC loader and the code at 32768. It draws on
+# the screen itself and reads the keyboard itself, so no stdio. The stack
+# starts at FF58h, under the UDGs at the top of RAM, out of the contended RAM
+# below 8000h; -m leaves a map: the end of BSS has to stay well under it.
+#   make FUJINET_LIB=<fujinet-lib checkout> PLATFORMS=zxspectrum zxspectrum
+# make zxspectrum-rig builds build/zxspectrum/texas-rig.tap for the private
+# server of the rig in support/zxspectrum (ENDPOINT=http://127.0.0.1:8099/),
+# and leaves no objects behind: they don't rebuild when ENDPOINT changes.
+CFLAGS_EXTRA_ZXSPECTRUM = -DBUILD_ZXSPECTRUM
+LDFLAGS_EXTRA_ZXSPECTRUM = -m -pragma-define:REGISTER_SP=0xFF58 \
+  -pragma-define:CRT_ENABLE_STDIO=0 \
+  -pragma-define:CLIB_FOPEN_MAX=0 \
+  -pragma-define:CLIB_OPEN_MAX=0
+ifneq ($(ENDPOINT),)
+  CFLAGS_EXTRA_ZXSPECTRUM += -DDEFAULT_SERVER_ENDPOINT=$(DSTRING_OPEN)$(ENDPOINT)$(DSTRING_CLOSE)
+endif
+
 # Heathkit H89 (z88dk +hdos / +cpm, the H89 FujiNet card on the 8255 at 0xD0).
 # One tree, two programs: both builds share src/h89 through the combos below,
 # guarded by __H89__ (which both platform .mk files define; the lib keys on it
@@ -272,6 +293,18 @@ STEPS  ?=
 h89-smoke:
 	EXPECT="$(EXPECT)" SHOT="$(SHOT)" \
 	  support/h89/smoke.sh $(H89_OS) $(CURDIR)/r2r/h89-$(H89_OS)/$(PRODUCT).h8d $(STEPS)
+
+# ZX Spectrum: the tape built for the rig's private server (see the
+# ZXSPECTRUM block above and support/zxspectrum/README.md).
+.PHONY: zxspectrum-rig
+
+zxspectrum-rig:
+	rm -rf build/$(PRODUCT)/zxspectrum
+	$(MAKE) PLATFORMS=zxspectrum ENDPOINT=http://127.0.0.1:8099/ zxspectrum
+	mkdir -p build/zxspectrum
+	mv r2r/zxspectrum/$(PRODUCT).tap build/zxspectrum/$(PRODUCT)-rig.tap
+	mv r2r/zxspectrum/$(PRODUCT).map build/zxspectrum/$(PRODUCT)-rig.map
+	rm -rf build/$(PRODUCT)/zxspectrum r2r/zxspectrum
 
 # Remove BASIC.SYSTEM (inherited from the ProDOS release disk) so ProDOS boots
 # straight into FCS.SYSTEM (the game loader) instead of dropping to BASIC

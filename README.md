@@ -23,6 +23,7 @@ client-side poker rules.
 | Bally Astrocade | ✅ playable | `cd astrocade && ./build.sh` | `astrocade/build/texas.bin` (8K FujiNet cart image) |
 | Heathkit H89 | ✅ playable (FujiNet Go H89) | `make h89-cpm` (or `h89-hdos`) | `r2r/h89-cpm/texas.com` / `r2r/h89-hdos/texas.abs`, each with a 100K H17 disk `texas.h8d` |
 | TRS-80 Model II | ✅ playable (trs80gp) | `make model2` | `r2r/model2/texas.imd` (Pickles & Trout CP/M; `B:TEXAS`) |
+| ZX Spectrum 48K/128K/+2/+2A/+3 | ✅ playable (FujiNet Go Spectrum) | `make FUJINET_LIB=<fujinet-lib main> PLATFORMS=zxspectrum zxspectrum` | `r2r/zxspectrum/texas.tap` |
 
 ## What changed from 5 Card Stud
 
@@ -38,11 +39,11 @@ client-side poker rules.
   transitions (single-buffer platforms).
 * Rebranded logos/help; per-platform layout tuned so nothing overlaps the board.
 
-## C client (Apple II, CoCo, MS-DOS, Coleco Adam, C64, MSX, H89, Model II, ColecoVision, NES)
+## C client (Apple II, CoCo, MS-DOS, Coleco Adam, C64, MSX, H89, Model II, ColecoVision, NES, ZX Spectrum)
 
 Shared core in `src/` + per-platform layer in `src/<platform>/`. Toolchains:
 cc65 (Apple II/C64/NES), cmoc (CoCo), OpenWatcom v2 (MS-DOS), z88dk
-(Adam/MSX/H89/Model II/ColecoVision).
+(Adam/MSX/H89/Model II/ColecoVision/ZX Spectrum).
 
 ```bash
 make apple2         # needs cc65, Java + AppleCommander ac/acx CLIs
@@ -81,6 +82,14 @@ RETURN/SPACE selects, ESC or f1-f5 opens the menu, and quitting returns to the O
 Disks: CP/M `B:TEXAS`; HDOS `MOUNT SY1:` then `RUN SY1:TEXAS.ABS`. `make h89-smoke
 [H89_OS=hdos]` boots it headless in
 [FujiNet Go H89](https://github.com/tschak909/fujinet-go-h89-desktop)'s session runner.
+
+The ZX Spectrum port (`src/zxspectrum`, 48K and up) is fujinet-5cardstud's ZX Spectrum
+client with the Hold'em table: green felt (or blue), 16x24 cards drawn as cards, dealt
+cards flying from the pot, the beeper, the Namco font with lower case. It is a tape,
+`r2r/zxspectrum/texas.tap`, booted from slot 1 by CONFIG; Q in the table list goes back
+to the game lobby. See `support/zxspectrum/README.md` for the keys and the test rig on
+the [FujiNet Go Spectrum](https://github.com/FujiNetWIFI/fujinet-go-spectrum-desktop)
+desktop's core.
 
 ## Atari client (FastBasic)
 

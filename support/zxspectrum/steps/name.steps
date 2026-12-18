@@ -1,0 +1,20 @@
+; No name yet (NAME=-): typed, DELETE, the welcome; Q in the table list
+; leaves (no lobby host reachable here: back to CONFIG)
+boot
+wait "Enter your name" 60
+sleep 1
+key CAPS+A
+key N
+key N
+key N
+key CAPS+0
+key A
+shot name
+key ENTER
+wait "Welcome Anna" 30
+wait "Choose a table" 60
+sleep 3
+key Q
+wait "Host Slots" 60
+shot config
+pass

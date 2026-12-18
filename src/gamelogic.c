@@ -107,15 +107,17 @@ static const char* streetNames[6] = {
    rows 0-5 spelled out, rows 6-11 cut - to save a second static on the
    tightest build. */
 static const char streetNames[12][10] = {
-  "         ", "PRE-FLOP ", "FLOP     ", "TURN     ", "RIVER    ", "SHOWDOWN ",
-  "     ",     "PRE  ",     "FLOP ",     "TURN ",     "RIVER",     "SHOW "
+  "         ", TXT("PRE-FLOP ", "Pre-flop "), TXT("FLOP     ", "Flop     "),
+  TXT("TURN     ", "Turn     "), TXT("RIVER    ", "River    "), TXT("SHOWDOWN ", "Showdown "),
+  "     ",     TXT("PRE  ", "Pre  "),     TXT("FLOP ", "Flop "),
+  TXT("TURN ", "Turn "),     TXT("RIVER", "River"),     TXT("SHOW ", "Show ")
 };
 #endif
 
 void drawStreetLabel() {
   if (state.round > 5 || state.playerCount < 2)
     return;
-#if defined(BUILD_COLECO) || defined(BUILD_NES) || defined(BUILD_SMS)
+#if defined(BUILD_COLECO) || defined(BUILD_NES) || defined(BUILD_SMS) || defined(BUILD_ZXSPECTRUM)
   // The shared spot sits on the left seat's cards on a 32-column table, and
   // the pot now lives below the board. Row 8 is the clear gap between the top
   // seats (cards end row 7) and the board (row 9).
@@ -518,10 +520,19 @@ void animateChipsToPotOnRoundEnd() {
     y = playerY[i]+playerBetY[i]+1;
     x= playerX[i]+playerBetX[i];
 
+#ifdef BET_CLEAR_W
+    // The chip and up to BET_CLEAR_W-1 digits: the showdown gets no full
+    // redraw, so a bet of 100 or more would leave digits behind
+    if (playerDir[i]<0)
+      x-=BET_CLEAR_W;
+
+    drawText(x, y, &"     "[5-BET_CLEAR_W]);
+#else
     if (playerDir[i]<0)
       x-=3;
 
     drawText(x, y, "   ");
+#endif
 
     soundTakeChip(i);
 

@@ -1,0 +1,15 @@
+; The menu's Q: leave the table, back to the table list
+boot
+wait "Choose a table" 60
+sleep 3
+key ENTER
+wait "Waiting||Check||Call" 120
+row 23 "Waiting" 120
+key CAPS+SPACE 0.3
+wait "Quit table" 20
+sleep 1
+key Q
+wait "Please wait" 10
+wait "Choose a table" 60
+shot left
+pass

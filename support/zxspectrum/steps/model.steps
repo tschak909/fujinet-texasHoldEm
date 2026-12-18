@@ -1,0 +1,14 @@
+; One hand on the model in MODEL (zxprobe.sh MODEL=plus3 ...): boot, dev7,
+; a hand to its result
+boot
+wait "Choose a table" 60
+sleep 3
+poke _serverEndpoint "http://127.0.0.1:8099/tables?dev=1&bin=1&y="
+key R
+wait "DEV ROOM - 7" 30
+poke _serverEndpoint "http://127.0.0.1:8099/"
+sleep 2
+key ENTER
+wait "Fold||Check||Call||Waiting" 120
+play 1 400 hand
+pass

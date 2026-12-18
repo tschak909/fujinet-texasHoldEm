@@ -1,0 +1,13 @@
+; The Kempston: down the table list to AI ROOM - 2 BOTS, fire to join
+boot
+wait "Choose a table" 60
+sleep 3
+key JDOWN 0.2
+sleep 0.5
+key JDOWN 0.2
+sleep 0.5
+shot list
+key JFIRE 0.2
+wait "Fold||Check||Call||Waiting" 120
+shot joined
+pass

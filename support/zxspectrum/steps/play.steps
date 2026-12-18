@@ -1,0 +1,22 @@
+; dev7 (7 bots: 8 seats): our first turn folds (CAPS+5 to Fold, ENTER), then
+; check or call through two more hands
+boot
+wait "Choose a table" 60
+sleep 3
+; the dev tables: the list's URL is the endpoint + "tables?dev=1&bin=1"
+poke _serverEndpoint "http://127.0.0.1:8099/tables?dev=1&bin=1&y="
+key R
+wait "DEV ROOM - 7" 30
+poke _serverEndpoint "http://127.0.0.1:8099/"
+sleep 2
+key ENTER
+row 23 "Check||Call" 180
+sleep 1
+key CAPS+5
+sleep 0.5
+key ENTER
+sleep 3
+shot folded
+play 1 400 fold
+play 2 600 hand
+pass

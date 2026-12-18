@@ -1,0 +1,48 @@
+; Checkpoint pictures: the title, the table list, dev7 (7 bots: 8 seats)
+; through two hands (each street, each result), the menu, the help, the blue
+; felt
+boot
+wait "Welcome" 60
+shot cp-title
+wait "Choose a table" 60
+sleep 3
+shot cp-tables
+; the dev tables: the list's URL is the endpoint + "tables?bin=1"
+poke _serverEndpoint "http://127.0.0.1:8099/tables?dev=1&bin=1&y="
+key R
+wait "DEV ROOM - 7" 30
+poke _serverEndpoint "http://127.0.0.1:8099/"
+sleep 2
+key ENTER
+wait "Fold||Check||Call||Waiting" 120
+; the cursor's answer to a key on our turn, then back to the default move
+row 23 "Check||Call" 120
+sleep 1
+keytime cursor-right CAPS+8
+sleep 0.5
+keytime cursor-left CAPS+5
+play 2 600 cp-hand
+; the menu (BREAK is ignored during our own move's countdown)
+row 23 "Waiting" 120
+key CAPS+SPACE 0.3
+wait "Keep playing" 20
+sleep 1
+shot cp-menu
+key H
+wait "How to play" 20
+sleep 1
+shot cp-help
+key ENTER
+settle redraw-after-help 30
+shot cp-back
+row 23 "Waiting" 120
+key CAPS+SPACE 0.3
+wait "Keep playing" 20
+key C
+sleep 2
+shot cp-menu-blue
+key CAPS+SPACE 0.3
+settle redraw-blue 30
+shot cp-blue
+play 1 300 cp-blue-hand
+pass

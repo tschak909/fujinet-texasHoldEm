@@ -1,0 +1,7 @@
+; CONFIG boots the tape: the welcome and the table list
+boot
+wait "Welcome Zed" 60
+wait "Choose a table" 60
+wait "AI ROOM - 6 BOTS" 30
+shot tables
+pass
